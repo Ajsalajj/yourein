@@ -1,0 +1,37 @@
+# YoureIn on the Oracle Cloud server (/opt/yourein). The shared web server in /opt/proxy handles HTTPS and
+# sends yourein.in traffic to the "web" container over the apex_default network.
+#   cd /opt/yourein && sudo docker compose up -d --build
+name: yourein
+services:
+  web:
+    build:
+      context: ./app
+      args:
+        NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL}
+        NEXT_PUBLIC_PRICE_INR: ${NEXT_PUBLIC_PRICE_INR}
+        NEXT_PUBLIC_META_PIXEL_ID: ${NEXT_PUBLIC_META_PIXEL_ID:-}
+        NEXT_PUBLIC_SUPPORT_EMAIL: ${NEXT_PUBLIC_SUPPORT_EMAIL:-}
+        NEXT_PUBLIC_GA_MEASUREMENT_ID: ${NEXT_PUBLIC_GA_MEASUREMENT_ID:-}
+        NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION: ${NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION:-}
+        NEXT_PUBLIC_BING_SITE_VERIFICATION: ${NEXT_PUBLIC_BING_SITE_VERIFICATION:-}
+    image: yourein:latest
+    container_name: yourein-web
+    restart: unless-stopped
+    env_file: .env
+    networks: [apps]
+    mem_limit: 2g
+
+  # Replaces Vercel Cron: once a day, retry Meta purchase events that were not accepted the first time.
+  cron:
+    image: curlimages/curl:8.11.1
+    container_name: yourein-cron
+    restart: unless-stopped
+    env_file: .env
+    entrypoint: ["/bin/sh", "-c", "while true; do sleep 86400; curl -fsS -H \"Authorization: Bearer $$CRON_SECRET\" http://yourein-web:3000/api/meta/flush || true; done"]
+    depends_on: [web]
+    networks: [apps]
+
+networks:
+  apps:
+    external: true
+    name: apex_default

@@ -1,0 +1,11 @@
+node_modules
+.next
+.data
+.git
+.vercel
+.env
+.env*.local
+*.tsbuildinfo
+docs
+scripts/dev
+deploy/oracle/.env
