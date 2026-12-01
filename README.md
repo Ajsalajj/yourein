@@ -216,6 +216,10 @@ Add the site (or import it from Search Console), verify with DNS or `NEXT_PUBLIC
 
 `signup_start`, `signup_complete`, `payment_start`, `payment_complete` and `invitation_publish` are defined but not yet fired, because they live inside the sign-in and payment code. Add `track("payment_complete")` calls there when you are ready to change those screens.
 
+## Hosting
+
+Production runs on an Oracle Cloud server with Docker (database on Neon): see [deploy/oracle/README.md](deploy/oracle/README.md). The Vercel setup still works as a fallback.
+
 ## Meta ads tracking
 
 Meta Pixel plus the Conversions API, with a consent banner, browser/server deduplication and a Purchase outbox, so a
